@@ -1,0 +1,42 @@
+name: Windows installer
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - name: Prepare Python environment and run backend tests
+        shell: pwsh
+        run: |
+          python -m venv backend/.venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & ./backend/.venv/Scripts/python.exe -m pip install -r backend/requirements-dev.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Set-Location backend
+          & ./.venv/Scripts/python.exe -m pytest -q
+          exit $LASTEXITCODE
+      - name: Build installer
+        shell: pwsh
+        run: ./scripts/build-windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unidesk-windows-x64
+          path: apps/desktop/release/UniDesk-Setup-*-x64.exe
+          if-no-files-found: error

@@ -1,0 +1,23 @@
+services:
+  api:
+    build: ./backend
+    environment:
+      UNIDESK_DB_PATH: /data/support_tickets.db
+    ports:
+      - "127.0.0.1:${UNIDESK_API_PORT:-8000}:8000"
+    volumes:
+      - ./backend/app:/app/app:ro
+      - sqlite_data:/data
+    command:
+      - sh
+      - -ec
+      - python -m alembic upgrade head && exec python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+      start_period: 5s
+
+volumes:
+  sqlite_data:

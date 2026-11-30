@@ -1,0 +1,46 @@
+appId: kz.unidesk.campus-support-desk
+productName: UniDesk
+toolsets:
+  nsis: '1.2.1'
+directories:
+  output: release
+files:
+  - dist-electron/**
+  - package.json
+extraResources:
+  - from: branding
+    to: branding
+    filter:
+      - splash.html
+      - icon-256.png
+  - from: dist
+    to: frontend
+  - from: ../../backend/dist/unidesk-backend
+    to: backend
+win:
+  target:
+    - target: nsis
+      arch: x64
+  executableName: UniDesk
+  icon: branding/icon.ico
+  signExecutable: false
+nsis:
+  installerIcon: branding/icon.ico
+  uninstallerIcon: branding/icon.ico
+  installerSidebar: branding/wizard-sidebar.bmp
+  uninstallerSidebar: branding/wizard-sidebar.bmp
+  installerHeader: branding/wizard-header.bmp
+  include: branding/installer.nsh
+  installerLanguages:
+    - ru_RU
+  language: '1049'
+  oneClick: false
+  perMachine: false
+  packElevateHelper: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: UniDesk
+  runAfterFinish: false
+  deleteAppDataOnUninstall: false
+  artifactName: UniDesk-Setup-${version}-${arch}.${ext}
