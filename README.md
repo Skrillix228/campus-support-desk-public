@@ -15,9 +15,11 @@ FastAPI проверяет владельца обращения и роль д�
 
 ## Установка на Windows
 
-1. Откройте [GitHub Release v0.1.2](https://github.com/Skrillix228/campus-support-desk-public/releases/tag/v0.1.2) или [скачайте установщик Windows x64](https://github.com/Skrillix228/campus-support-desk-public/releases/download/v0.1.2/UniDesk-Setup-0.1.2-x64.exe).
-2. При необходимости проверьте файл командой `Get-FileHash .\UniDesk-Setup-0.1.2-x64.exe -Algorithm SHA256` и сравните результат с SHA-256 в описании релиза.
+1. Откройте [GitHub Release v0.1.3](https://github.com/Skrillix228/campus-support-desk-public/releases/tag/v0.1.3) или [скачайте установщик Windows x64](https://github.com/Skrillix228/campus-support-desk-public/releases/download/v0.1.3/UniDesk-Setup-0.1.3-x64.exe).
+2. При необходимости проверьте файл командой `Get-FileHash .\UniDesk-Setup-0.1.3-x64.exe -Algorithm SHA256` и сравните результат с SHA-256 в описании релиза.
 3. Запустите файл, выберите каталог установки и откройте **UniDesk** через ярлык. Сборка рассчитана на Windows x64. Для обычного запуска Python, Node.js, Docker и Vite не требуются.
+
+Если NSIS сообщает об ошибке целостности, сравните размер файла и SHA-256 с описанием релиза. При расхождении скачайте EXE заново из **Assets**. При совпадении сохраните точный текст ошибки и сведения о версии Windows.
 
 Electron автоматически запускает встроенный FastAPI, ждёт миграций и проверки готовности. Backend слушает случайный порт на `127.0.0.1` и раздаёт готовый React. Запросы из окна получают одноразовый ключ запуска через Electron. При выходе приложение закрывает служебный канал и ожидает завершения backend.
 
@@ -153,7 +155,7 @@ Vite пишет интерфейс в `apps/desktop/dist`, TypeScript пишет
 .\scripts\build-windows.ps1
 ```
 
-Скрипт устанавливает зависимости сборки и собирает PyInstaller `onedir`, Vite, Electron и NSIS. Установщик появляется в `apps/desktop/release/UniDesk-Setup-0.1.2-x64.exe`. Первой сборке нужен интернет для пакетов и инструментов сборки. При уже установленных npm-зависимостях доступен параметр `-UseInstalledDependencies`.
+Скрипт устанавливает зависимости сборки и собирает PyInstaller `onedir`, Vite, Electron и NSIS. Установщик появляется в `apps/desktop/release/UniDesk-Setup-0.1.3-x64.exe`. Первой сборке нужен интернет для пакетов и инструментов сборки. При уже установленных npm-зависимостях доступен параметр `-UseInstalledDependencies`.
 
 Для проверки отдельной базы можно задать абсолютный `UNIDESK_PROFILE_DIR` перед запуском установленного `UniDesk.exe`. Приложение поместит SQLite и журнал в указанный профиль.
 
