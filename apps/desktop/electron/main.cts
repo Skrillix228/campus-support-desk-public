@@ -89,14 +89,26 @@ async function start() {
   if (app.isPackaged) {
     sidecar = launchBackend(process.resourcesPath, app.getPath('userData'))
     openSplash()
-    const { origin, key } = await sidecar.ready
+    const { origin, key, setup } = await sidecar.ready
     void sidecar.closed.then(() => {
       if (!stopping) {
         dialog.showErrorBox('UniDesk backend stopped', `See ${join(app.getPath('userData'), 'logs', 'backend.log')}.`)
         app.quit()
       }
     })
-    await openWindow(origin, key)
+    if (setup && !stopping) {
+      const options = {
+        type: 'info' as const,
+        title: 'UniDesk — первый запуск',
+        message: 'Создан локальный администратор',
+        detail: `Логин: ${setup.username}\nПароль: ${setup.password}\n\nСохраните пароль в надёжном месте. UniDesk показывает его только при создании аккаунта.`,
+        buttons: ['Продолжить'],
+        noLink: true,
+      }
+      if (splash) await dialog.showMessageBox(splash, options)
+      else await dialog.showMessageBox(options)
+    }
+    if (!stopping) await openWindow(origin, key)
     return
   }
   const envPath = resolve(__dirname, '../../..', '.env')

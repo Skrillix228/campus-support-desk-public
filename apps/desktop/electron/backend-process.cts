@@ -20,7 +20,8 @@ export function launchBackend(resources: string, profile: string) {
   ], { cwd: resources, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] })
   child.stderr.pipe(log, { end: false })
   child.stdin.on('error', () => { /* Child exit is handled through close. */ })
-  child.stdin.write(key + '\n')
+  let initialPassword = 'Aa1!' + randomBytes(24).toString('base64url')
+  child.stdin.write(key + '\n' + initialPassword + '\n')
 
   let finished = false
   const closed = new Promise<void>(resolve => {
@@ -34,8 +35,14 @@ export function launchBackend(resources: string, profile: string) {
 
   const controller = new AbortController()
   const reader = createInterface({ input: child.stdout })
+  let initialAdmin: string | undefined
   const port = new Promise<number>((resolve, reject) => {
     reader.on('line', line => {
+      const provisioned = /^UNIDESK_ADMIN_CREATED=(admin(?:-[0-9a-f]{12})?)$/.exec(line)
+      if (provisioned) {
+        initialAdmin = provisioned[1]
+        return
+      }
       const match = /^UNIDESK_PORT=(\d{1,5})$/.exec(line)
       if (match) {
         const value = Number(match[1])
@@ -61,7 +68,11 @@ export function launchBackend(resources: string, profile: string) {
             signal: AbortSignal.any([controller.signal, AbortSignal.timeout(800)]),
             redirect: 'error',
           })
-          if (response.ok && (await response.json()).status === 'ok') return { origin, key }
+          if (response.ok && (await response.json()).status === 'ok') {
+            const setup = initialAdmin ? { username: initialAdmin, password: initialPassword } : undefined
+            initialPassword = ''
+            return { origin, key, setup }
+          }
         } catch {
           // The bound socket may become reachable before the application is ready.
         }
@@ -69,6 +80,7 @@ export function launchBackend(resources: string, profile: string) {
       }
       throw new Error('Backend stopped or did not become ready.')
     } finally {
+      initialPassword = ''
       clearTimeout(timer)
     }
   })()

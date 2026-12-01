@@ -21,6 +21,7 @@ from starlette.responses import PlainTextResponse
 from starlette.staticfiles import StaticFiles
 
 from app import create_admin
+from app.auth.bootstrap import ensure_desktop_admin
 from app.db.database import create_database_engine
 from app.main import create_app
 
@@ -141,7 +142,17 @@ def main() -> int:
     key = sys.stdin.buffer.readline(65).rstrip(b"\n")
     if not re.fullmatch(b"[0-9a-f]{64}", key):
         parser.error("missing or invalid desktop startup key on stdin")
+    password = sys.stdin.buffer.readline(39).rstrip(b"\n")
+    if not re.fullmatch(b"Aa1![A-Za-z0-9_-]{32}", password):
+        parser.error("missing or invalid local administrator provisioning input")
     prepare_database(args.data_dir)
+    engine = create_database_engine()
+    try:
+        username = ensure_desktop_admin(engine, password.decode("ascii"))
+    finally:
+        engine.dispose()
+    if username is not None:
+        print(f"UNIDESK_ADMIN_CREATED={username}", flush=True)
     asyncio.run(serve(args.ui_dir, key))
     return 0
 
